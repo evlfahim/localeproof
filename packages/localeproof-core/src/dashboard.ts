@@ -67,7 +67,7 @@ const REPORT = ${data};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('root').textContent = REPORT.rootDir;
 const cards = [
-  ['Overall coverage', (REPORT.overallCoverage*100).toFixed(1)+'%'],
+  ['Overall coverage', REPORT.overallCoverage===null?'no data':(REPORT.overallCoverage*100).toFixed(1)+'%'],
   ['Used keys', REPORT.totalUsedKeys],
   ['Locale keys', REPORT.totalLocaleKeys],
   ['Missing', REPORT.missing.length],
@@ -76,8 +76,9 @@ const cards = [
 ];
 document.getElementById('cards').innerHTML = cards.map(([l,n]) => '<div class="card"><div class="num">'+n+'</div><div class="lbl">'+l+'</div></div>').join('');
 document.getElementById('locales').innerHTML = REPORT.localeCoverage.map((lc) => {
-  const pct = (lc.coverage*100).toFixed(1);
-  return '<div class="locale-chip"><div><strong>'+esc(lc.locale)+'</strong> <span class="tag">'+pct+'% ('+lc.coveredKeys+'/'+lc.usedKeys+')</span></div><div class="bar"><div style="width:'+pct+'%"></div></div></div>';
+  const pct = lc.coverage===null?'0.0':(lc.coverage*100).toFixed(1);
+  const pctLabel = lc.coverage===null?'no data':pct+'%';
+  return '<div class="locale-chip"><div><strong>'+esc(lc.locale)+'</strong> <span class="tag">'+pctLabel+' ('+lc.coveredKeys+'/'+lc.usedKeys+')</span></div><div class="bar"><div style="width:'+pct+'%"></div></div></div>';
 }).join('');
 function statusBadges(k) {
   const b = [];

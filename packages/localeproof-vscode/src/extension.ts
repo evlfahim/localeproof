@@ -41,7 +41,7 @@ export function buildTree(report: CoverageReport): TreeNode {
       id: `locale:${lc.locale}`,
       label: lc.locale,
       kind: 'locale' as const,
-      description: `${Math.round(lc.coverage * 100)}%`,
+      description: lc.coverage === null ? 'no data' : `${Math.round(lc.coverage * 100)}%`,
       tooltip: `${lc.coveredKeys}/${lc.usedKeys} used keys covered (${lc.missing.length} missing, ${lc.unused.length} unused)`,
       icon: '$(symbol-namespace)',
       children: [

@@ -25,10 +25,10 @@ program
     console.log(`LocaleProof — ${root}`);
     console.log(`Locales: ${report.locales.join(', ') || '(none)'}`);
     console.log(`Used keys: ${report.totalUsedKeys}   Locale keys: ${report.totalLocaleKeys}`);
-    console.log(`Overall coverage: ${(report.overallCoverage * 100).toFixed(1)}%`);
+    console.log(`Overall coverage: ${report.overallCoverage === null ? 'no data' : (report.overallCoverage * 100).toFixed(1) + '%'}`);
     console.log('');
     for (const lc of report.localeCoverage) {
-      console.log(`  ${lc.locale}: ${(lc.coverage * 100).toFixed(1)}% (${lc.coveredKeys}/${lc.usedKeys}) missing=${lc.missing.length} unused=${lc.unused.length}`);
+      console.log(`  ${lc.locale}: ${lc.coverage === null ? 'no data' : (lc.coverage * 100).toFixed(1) + '%'} (${lc.coveredKeys}/${lc.usedKeys}) missing=${lc.missing.length} unused=${lc.unused.length}`);
     }
     if (report.missing.length) {
       console.log('');

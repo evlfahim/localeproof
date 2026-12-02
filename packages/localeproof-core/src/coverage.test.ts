@@ -29,3 +29,26 @@ describe('analyzeProject', () => {
     expect(r.unused.find((u) => u.key === 'unused.key')).toBeDefined();
   });
 });
+
+describe('empty project', () => {
+  it('reports null coverage when no locales or no used keys', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path2 = await import('node:path');
+    const tmp = fs.mkdtempSync(path2.join(os.tmpdir(), 'lp-empty-'));
+    try {
+      const r = analyzeProject(tmp);
+      expect(r.locales).toEqual([]);
+      expect(r.overallCoverage).toBeNull();
+      expect(r.localeCoverage).toEqual([]);
+      fs.mkdirSync(path2.join(tmp, 'locales'));
+      fs.writeFileSync(path2.join(tmp, 'locales', 'en.json'), JSON.stringify({ 'unused.key': 'x' }));
+      const r2 = analyzeProject(tmp);
+      expect(r2.totalUsedKeys).toBe(0);
+      expect(r2.localeCoverage[0].coverage).toBeNull();
+      expect(r2.overallCoverage).toBeNull();
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});

@@ -17,7 +17,7 @@ export interface LocaleCoverage {
   totalKeys: number;
   usedKeys: number; // keys used in code
   coveredKeys: number; // used keys present in this locale
-  coverage: number; // 0..1
+  coverage: number | null; // 0..1, null when no used keys (no data)
   missing: string[]; // used keys absent here
   unused: string[]; // keys here never used in code
 }
@@ -31,7 +31,7 @@ export interface CoverageReport {
   missing: { key: string; locales: string[] }[];
   unused: { key: string; locales: string[] }[];
   mismatched: { key: string; detail: string }[];
-  overallCoverage: number;
+  overallCoverage: number | null; // null when no locales or no used keys
   totalUsedKeys: number;
   totalLocaleKeys: number;
 }
@@ -107,7 +107,7 @@ export function analyzeProject(rootDir: string, options: AnalyzeOptions = {}): C
       totalKeys: Object.keys(l.keys).length,
       usedKeys: usedKeys.length,
       coveredKeys: covered.length,
-      coverage: usedKeys.length === 0 ? 1 : covered.length / usedKeys.length,
+      coverage: usedKeys.length === 0 ? null : covered.length / usedKeys.length,
       missing,
       unused,
     };
@@ -130,7 +130,8 @@ export function analyzeProject(rootDir: string, options: AnalyzeOptions = {}): C
 
   const totalUsedKeys = usageByKey.size;
   const totalLocaleKeys = locales.reduce((n, l) => n + Object.keys(l.keys).length, 0);
-  const overallCoverage = localeCoverage.length === 0 ? 1 : localeCoverage.reduce((n, lc) => n + lc.coverage, 0) / localeCoverage.length;
+  const valid = localeCoverage.filter((lc) => lc.coverage !== null);
+  const overallCoverage = valid.length === 0 ? null : valid.reduce((n, lc) => n + (lc.coverage as number), 0) / valid.length;
 
   return {
     rootDir,

@@ -13,14 +13,14 @@ export function toMarkdown(report: CoverageReport): string {
   lines.push(`- Source locale: ${report.sourceLocale ?? '(none)'}`);
   lines.push(`- Used keys: ${report.totalUsedKeys}`);
   lines.push(`- Locale keys: ${report.totalLocaleKeys}`);
-  lines.push(`- Overall coverage: ${(report.overallCoverage * 100).toFixed(1)}%`);
+  lines.push(`- Overall coverage: ${report.overallCoverage === null ? 'no data' : (report.overallCoverage * 100).toFixed(1) + '%'}`);
   lines.push('');
   lines.push('## Per-locale coverage');
   lines.push('');
   lines.push('| Locale | Coverage | Covered | Missing | Unused |');
   lines.push('| --- | --- | --- | --- | --- |');
   for (const lc of report.localeCoverage) {
-    lines.push(`| ${lc.locale} | ${(lc.coverage * 100).toFixed(1)}% | ${lc.coveredKeys}/${lc.usedKeys} | ${lc.missing.length} | ${lc.unused.length} |`);
+    lines.push(`| ${lc.locale} | ${lc.coverage === null ? 'no data' : (lc.coverage * 100).toFixed(1) + '%'} | ${lc.coveredKeys}/${lc.usedKeys} | ${lc.missing.length} | ${lc.unused.length} |`);
   }
   lines.push('');
   lines.push('## Missing keys');
