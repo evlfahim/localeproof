@@ -31,7 +31,7 @@ VS Code plugin: core engine lives in a separate npm package (localeproof-core) w
 ## Steps
 - [x] 1. Scaffold npm workspace: localeproof-core (engine), localeproof-cli, localeproof-vscode; add vitest and a sample fixture project
 - [x] 2. Implement source scanner: regex/AST-lite extraction of t('key')/i18n.t()/$t() calls with file/line locations; unit test against fixtures
-- [ ] 3. Implement locale parsers for JSON/JSONC and .properties; unit test key extraction and locale discovery
+- [x] 3. Implement locale parsers for JSON/JSONC and .properties; unit test key extraction and locale discovery
 - [ ] 4. Build coverage/diff engine: per-key coverage across locales, missing/extra/stale keys, placeholder mismatch checks; unit test
 - [ ] 5. Add CLI: `localeproof scan` prints health summary, `localeproof diff <key>` shows per-locale values, `localeproof report` writes Markdown/JSON report
 - [ ] 6. Add one-click copy/edit commands in CLI (copy value, edit value via stdin/editor) and proposed-edit suggestions (fallback, expansion risk)
