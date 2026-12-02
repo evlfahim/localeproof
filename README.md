@@ -30,3 +30,6 @@ Commands:
 - `scan` — health summary: per-locale coverage, missing/unused/mismatched keys
 - `diff <key>` — per-locale values, usages, placeholder mismatch for one key
 - `report` — Markdown (default) or JSON report to stdout or `-o <file>`
+- `copy <key>` — copy a key's value (or all locales) to clipboard
+- `suggest <key>` — proposed-edit suggestions (fallback, expansion risk, untranslated)
+- `edit <key> -l <locale>` — edit a locale value via stdin (`--stdin`), `$EDITOR`, or interactive prompt

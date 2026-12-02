@@ -25,3 +25,29 @@ describe('localeproof-cli', () => {
     expect(out).toContain('# LocaleProof Report');
   });
 });
+
+describe('copy/suggest/edit', () => {
+  it('suggest prints fallback for missing locale', () => {
+    const out = execFileSync(process.execPath, [cli, 'suggest', 'greeting.bye', '-d', fixture], { encoding: 'utf8' });
+    expect(out).toContain('fallback');
+    expect(out).toContain('Goodbye');
+  });
+  it('copy prints value', () => {
+    const out = execFileSync(process.execPath, [cli, 'copy', 'greeting.hello', '-d', fixture], { encoding: 'utf8' });
+    expect(out).toContain('en: Hello');
+    expect(out).toContain('de: Hallo');
+  });
+  it('edit updates a locale file via stdin', () => {
+    const fs = require('node:fs');
+    const os = require('node:os');
+    const path2 = require('node:path');
+    const tmp = fs.mkdtempSync(path2.join(os.tmpdir(), 'lp-cli-'));
+    fs.mkdirSync(path2.join(tmp, 'locales'));
+    fs.writeFileSync(path2.join(tmp, 'locales', 'en.json'), JSON.stringify({ 'greeting.hello': 'Hello' }, null, 2));
+    fs.writeFileSync(path2.join(tmp, 'locales', 'de.json'), JSON.stringify({ 'greeting.hello': 'Hallo' }, null, 2));
+    execFileSync(process.execPath, [cli, 'edit', 'greeting.hello', '-l', 'de', '-d', tmp, '--stdin'], { input: 'Hallo Welt\n', encoding: 'utf8' });
+    const updated = JSON.parse(fs.readFileSync(path2.join(tmp, 'locales', 'de.json'), 'utf8'));
+    expect(updated['greeting.hello']).toBe('Hallo Welt');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+});

@@ -101,4 +101,106 @@ program
     }
   });
 
+// --- Step 6: copy / edit / suggest ---
+import { suggestForKey, updateLocaleValue, findLocaleFile } from 'localeproof-core';
+import { execFileSync } from 'node:child_process';
+import * as readline from 'node:readline';
+import * as os from 'node:os';
+
+function copyToClipboard(text: string): boolean {
+  const candidates: [string, string[]][] = [
+    ['pbcopy', []],
+    ['xclip', ['-selection', 'clipboard']],
+    ['xsel', ['--clipboard', '--input']],
+    ['wl-copy', []],
+  ];
+  for (const [cmd, args] of candidates) {
+    try {
+      execFileSync(cmd, args, { input: text, stdio: ['pipe', 'ignore', 'ignore'] });
+      return true;
+    } catch { /* try next */ }
+  }
+  return false;
+}
+
+program
+  .command('copy')
+  .description('Copy a key value (or all locales) to clipboard')
+  .argument('<key>', 'translation key')
+  .option('-d, --dir <dir>', 'project root', '.')
+  .option('-l, --locale <locale>', 'locale to copy (default: all locales)')
+  .action((key, opts) => {
+    const root = resolveRoot(opts.dir);
+    const report = analyzeProject(root);
+    const entry = report.keys.find((k) => k.key === key);
+    if (!entry) { console.error(`Key not found: ${key}`); process.exitCode = 1; return; }
+    let text: string;
+    if (opts.locale) {
+      const v = entry.values[opts.locale];
+      if (v === undefined) { console.error(`Key ${key} missing in locale ${opts.locale}`); process.exitCode = 1; return; }
+      text = v;
+    } else {
+      text = report.locales.map((l) => `${l}: ${entry.values[l] ?? '(missing)'}`).join('\n');
+    }
+    const copied = copyToClipboard(text);
+    console.log(text);
+    if (!copied) console.error('(clipboard unavailable — value printed above)');
+  });
+
+program
+  .command('suggest')
+  .description('Show proposed-edit suggestions for a key')
+  .argument('<key>', 'translation key')
+  .option('-d, --dir <dir>', 'project root', '.')
+  .option('-l, --locale <locale>', 'locale to check')
+  .action((key, opts) => {
+    const root = resolveRoot(opts.dir);
+    const report = analyzeProject(root);
+    const suggestions = suggestForKey(report, key, opts.locale);
+    if (!suggestions.length) { console.log('No suggestions.'); return; }
+    for (const s of suggestions) {
+      console.log(`[${s.type}] ${s.message}`);
+      if (s.suggestedValue !== undefined) console.log(`  suggested: ${s.suggestedValue}`);
+    }
+  });
+
+program
+  .command('edit')
+  .description('Edit a locale value (stdin or $EDITOR)')
+  .argument('<key>', 'translation key')
+  .requiredOption('-l, --locale <locale>', 'locale to edit')
+  .option('-d, --dir <dir>', 'project root', '.')
+  .option('-i, --stdin', 'read new value from stdin')
+  .action(async (key, opts) => {
+    const root = resolveRoot(opts.dir);
+    const localeFile = findLocaleFile(root, opts.locale);
+    if (!localeFile) { console.error(`Locale file not found for ${opts.locale}`); process.exitCode = 1; return; }
+    let newValue: string;
+    if (opts.stdin) {
+      newValue = (await readStdin()).trim();
+    } else if (process.env.EDITOR) {
+      const tmp = path.join(os.tmpdir(), `localeproof-${Date.now()}.tmp`);
+      const current = localeFile.keys[key] ?? '';
+      fs.writeFileSync(tmp, current);
+      execFileSync(process.env.EDITOR, [tmp], { stdio: 'inherit' });
+      newValue = fs.readFileSync(tmp, 'utf8').trim();
+      fs.unlinkSync(tmp);
+    } else {
+      const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+      newValue = await new Promise<string>((resolve) => rl.question(`New value for ${key} (${opts.locale}): `, (a) => { rl.close(); resolve(a); }));
+    }
+    if (!newValue) { console.error('Empty value — aborting.'); process.exitCode = 1; return; }
+    updateLocaleValue(localeFile.file, key, newValue);
+    console.log(`Updated ${key} in ${path.relative(root, localeFile.file)}`);
+  });
+
+function readStdin(): Promise<string> {
+  return new Promise((resolve) => {
+    let data = '';
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', (c) => (data += c));
+    process.stdin.on('end', () => resolve(data));
+  });
+}
+
 program.parseAsync(process.argv);
