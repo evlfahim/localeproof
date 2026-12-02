@@ -51,3 +51,18 @@ describe('copy/suggest/edit', () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });
+
+describe('dashboard', () => {
+  it('writes an HTML dashboard', () => {
+    const fs = require('node:fs');
+    const os = require('node:os');
+    const path2 = require('node:path');
+    const tmp = fs.mkdtempSync(path2.join(os.tmpdir(), 'lp-dash-'));
+    const out = path2.join(tmp, 'dash.html');
+    execFileSync(process.execPath, [cli, 'dashboard', '-d', fixture, '-o', out], { encoding: 'utf8' });
+    const html = fs.readFileSync(out, 'utf8');
+    expect(html).toContain('LocaleProof Dashboard');
+    expect(html).toContain('greeting.hello');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+});

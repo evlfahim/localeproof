@@ -33,3 +33,4 @@ Commands:
 - `copy <key>` — copy a key's value (or all locales) to clipboard
 - `suggest <key>` — proposed-edit suggestions (fallback, expansion risk, untranslated)
 - `edit <key> -l <locale>` — edit a locale value via stdin (`--stdin`), `$EDITOR`, or interactive prompt
+- `dashboard` — write a self-contained static HTML dashboard (`-o <file>`, default `localeproof-dashboard.html`) with per-locale coverage, key diff view, and one-click copy buttons

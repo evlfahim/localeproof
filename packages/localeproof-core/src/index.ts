@@ -5,3 +5,4 @@ export * from './coverage.js';
 export * from './report.js';
 export * from './suggestions.js';
 export * from './edit.js';
+export * from './dashboard.js';

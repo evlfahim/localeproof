@@ -2,7 +2,7 @@
 import { Command } from 'commander';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { analyzeProject, toJson, toMarkdown } from 'localeproof-core';
+import { analyzeProject, toJson, toMarkdown, renderDashboard } from 'localeproof-core';
 
 const program = new Command();
 program
@@ -99,6 +99,19 @@ program
     } else {
       console.log(out);
     }
+  });
+
+program
+  .command('dashboard')
+  .description('Write a static HTML dashboard')
+  .option('-d, --dir <dir>', 'project root', '.')
+  .option('-o, --out <file>', 'output file (default: localeproof-dashboard.html)')
+  .action((opts) => {
+    const root = resolveRoot(opts.dir);
+    const report = analyzeProject(root);
+    const out = opts.out ?? path.join(root, 'localeproof-dashboard.html');
+    fs.writeFileSync(out, renderDashboard(report));
+    console.log(`Dashboard written to ${out}`);
   });
 
 // --- Step 6: copy / edit / suggest ---
