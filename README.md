@@ -20,5 +20,13 @@ npm test
 ## Run CLI
 
 ```sh
-node packages/localeproof-cli/dist/cli.js
+node packages/localeproof-cli/dist/cli.js scan -d fixtures/sample-project
+node packages/localeproof-cli/dist/cli.js diff greeting.hello -d fixtures/sample-project
+node packages/localeproof-cli/dist/cli.js report -d fixtures/sample-project -f md -o report.md
+node packages/localeproof-cli/dist/cli.js report -d fixtures/sample-project -f json
 ```
+
+Commands:
+- `scan` — health summary: per-locale coverage, missing/unused/mismatched keys
+- `diff <key>` — per-locale values, usages, placeholder mismatch for one key
+- `report` — Markdown (default) or JSON report to stdout or `-o <file>`
