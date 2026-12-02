@@ -23,5 +23,38 @@
     "@types/vscode": "^1.85.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
+  },
+  "activationEvents": [
+    "onView:localeproof.tree",
+    "onLanguage:typescript",
+    "onLanguage:javascript"
+  ],
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "localeproof.tree",
+          "name": "LocaleProof"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "localeproof.copyKey",
+        "title": "LocaleProof: Copy key"
+      },
+      {
+        "command": "localeproof.editKey",
+        "title": "LocaleProof: Edit key"
+      },
+      {
+        "command": "localeproof.suggestKey",
+        "title": "LocaleProof: Apply suggestion"
+      },
+      {
+        "command": "localeproof.refresh",
+        "title": "LocaleProof: Refresh"
+      }
+    ]
   }
 }
