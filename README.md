@@ -53,3 +53,17 @@ npm test --workspace=localeproof-vscode
 ```
 
 To run inside VS Code, open the repo and press F5 (Extension Development Host) or install the packaged extension. The extension activates on `onView:localeproof.tree` and on TypeScript/JavaScript files.
+
+### Wiring to localeproof-core
+
+The extension declares `localeproof-core` as a regular npm dependency (`"localeproof-core": "0.1.0"`) and imports it in `src/extension.ts` (`analyzeProject`, `suggestForKey`, `updateLocaleValue`, `findLocaleFile`, `CORE_VERSION`). The engine has zero VS Code imports, so the same package powers the CLI and the extension. In the workspace, npm links it via the `workspaces` field (`node_modules/localeproof-core` -> `packages/localeproof-core`); for a packaged `.vsix`, run `npm install --omit=dev` (or `vsce package` with bundling) so the dependency is present.
+
+Offline verification (no network):
+
+```sh
+npm run build --workspace=localeproof-vscode
+npm test --workspace=localeproof-vscode
+node -e "const m=require('./packages/localeproof-vscode/dist/extension.js'); console.log(m.CORE_VERSION)"
+```
+
+The last command prints the core version and confirms the compiled extension loads its `localeproof-core` dependency without network access (the `vscode` module is provided by the host at runtime; in tests it is mocked).
