@@ -1,8 +1,9 @@
 import type { CoverageReport } from './coverage.js';
+import { relativizeReport } from './report.js';
 
 // Render a self-contained static HTML dashboard (no network, no dependencies).
 export function renderDashboard(report: CoverageReport): string {
-  const data = JSON.stringify(report).replace(/</g, '\\u003c');
+  const data = JSON.stringify(relativizeReport(report)).replace(/</g, '\\u003c');
   return `<!DOCTYPE html>
 <html lang="en">
 <head>

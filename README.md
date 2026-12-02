@@ -75,10 +75,10 @@ Offline verification (no network):
 ```sh
 npm run build --workspace=localeproof-vscode
 npm test --workspace=localeproof-vscode
-node -e "const m=require('./packages/localeproof-vscode/dist/extension.js'); console.log(m.CORE_VERSION)"
+node scripts/verify-offline.mjs
 ```
 
-The last command prints the core version and confirms the compiled extension loads its `localeproof-core` dependency without network access (the `vscode` module is provided by the host at runtime; in tests it is mocked).
+The last command prints the core version and confirms the compiled extension loads its `localeproof-core` dependency without network access (the `vscode` module is provided by the host at runtime; in tests and in this script it is mocked).
 
 ## Extending parsers
 
