@@ -67,3 +67,11 @@ node -e "const m=require('./packages/localeproof-vscode/dist/extension.js'); con
 ```
 
 The last command prints the core version and confirms the compiled extension loads its `localeproof-core` dependency without network access (the `vscode` module is provided by the host at runtime; in tests it is mocked).
+
+## CI
+
+GitHub Actions workflow at `.github/workflows/ci.yml` runs on push/PR: `npm ci`, `npm run build`, `npm run lint`, `npm test`, and `npm run check:fixture`.
+
+## Sample fixture project
+
+`fixtures/sample-project` is a tiny project with `src/app.ts` (two `t()` calls), `locales/en.json` (with an unused key) and `locales/de.json` (missing one key). `fixtures/sample-project/expected-report.md` is the expected `report` output; `npm run check:fixture` regenerates the actual report and fails if it differs.

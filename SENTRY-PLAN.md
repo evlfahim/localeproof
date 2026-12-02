@@ -38,5 +38,5 @@ VS Code plugin: core engine lives in a separate npm package (localeproof-core) w
 - [x] 7. Add web dashboard (optional): local static page rendering the report with diff view and copy buttons
 - [x] 8. Write VS Code extension: sidebar tree (locales, keys, issues), hover provider for key values, diagnostics for missing/stale keys, code actions for copy/edit
 - [x] 9. Wire extension to localeproof-core via npm dependency; verify it runs without network
-- [ ] 10. Add CI workflow (npm test, lint) and sample fixture project with expected report
+- [x] 10. Add CI workflow (npm test, lint) and sample fixture project with expected report
 - [ ] 11. Write README: install, run CLI, run extension, how to turn into plugin (core/UI split), and how to extend parsers
