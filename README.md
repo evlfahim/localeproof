@@ -1,15 +1,34 @@
 # LocaleProof
 
-Local-first i18n proof tool: ties every translation key to code usage, diffs locales, flags stale/unused keys, and proposes edits — with a VS Code plugin as the thin UI layer over a standalone CLI.
+Local-first i18n proof tool: ties every translation key to its code usage, diffs locales, flags stale/unused keys, and proposes edits — with a VS Code plugin as the thin UI layer over a standalone CLI.
+
+![Desktop dashboard](docs/screenshots/desktop.png)
+
+![Mobile dashboard](docs/screenshots/mobile.png)
 
 No network, no accounts, no paid service: all data stays in your repo.
 
-## Workspace layout
+## Why LocaleProof
 
-- `packages/localeproof-core` — engine (zero VS Code imports): scanner, parsers, coverage/diff, suggestions, edits, dashboard, reports
-- `packages/localeproof-cli` — CLI (`localeproof`)
-- `packages/localeproof-vscode` — VS Code extension (thin UI over core)
-- `fixtures/sample-project` — sample fixture project
+| Tool | What it does | What LocaleProof adds |
+| --- | --- | --- |
+| Sherlock | Inline key-to-code decorations | Key-to-file/line index, stale-key detection, locale diffs |
+| l10n-dev | Localization helper | Fully local, no paid service, with diffs and proposed edits instead of one-shot AI translation |
+| i18ntk Workbench | Diagnostics for i18n | One-click copy/edit and proposed-edit workflows on top of diagnostics |
+| vscode-extension-i18n-helper | Hover details | Full locale diffs and stale-key flagging beyond hover |
+
+## Features
+
+- Scan source code for `t()` / `i18n.t()` / `$t()` calls and build a key-to-file/line index
+- Parse locale files (JSON/JSONC, .properties) and cross-check key coverage across locales
+- Locale diff view: per-key side-by-side comparison with missing/extra/stale flags
+- Stale key detection: keys never referenced in code, and code keys missing from locales
+- Placeholder/ICU mismatch detection across locales
+- One-click copy of a key's value or all locales to clipboard
+- One-click edit of a locale value inline, with proposed-edit suggestions (untranslated fallback, expansion risk)
+- CLI report (JSON/Markdown): coverage %, missing, unused, mismatches
+- Local-first: no network, no accounts, all data stays in the repo
+- VS Code plugin: sidebar tree, hover, diagnostics, code actions — thin UI over the core engine
 
 ## Install
 
@@ -22,7 +41,7 @@ npm run build
 
 This installs the workspace and builds all three packages. The CLI is linked as the `localeproof` bin (`packages/localeproof-cli/dist/cli.js`); you can also run it directly with `node packages/localeproof-cli/dist/cli.js`.
 
-## Run the CLI
+## Run
 
 ```sh
 node packages/localeproof-cli/dist/cli.js scan -d fixtures/sample-project
@@ -41,14 +60,24 @@ Commands:
 - `edit <key> -l <locale>` — edit a locale value via stdin (`--stdin`), `$EDITOR`, or interactive prompt
 - `dashboard` — write a self-contained static HTML dashboard (`-o <file>`, default `localeproof-dashboard.html`) with per-locale coverage, key diff view, and one-click copy buttons
 
-## Run the VS Code extension
+## Tests
+
+```sh
+npm test
+npm run lint
+npm run check:fixture
+```
+
+The fixture check regenerates the expected report for `fixtures/sample-project` and fails if it differs.
+
+## VS Code extension
 
 The extension lives in `packages/localeproof-vscode` and imports `localeproof-core` (zero VS Code imports in the engine). It provides:
 
-- Sidebar tree (`LocaleProof` view): Locales (with per-locale coverage % and missing/unused issues), Keys (with usages), Issues (missing/unused/placeholder-mismatch)
-- Hover provider on `t('key')` / `i18n.t('key')` / `$t('key')` calls: per-locale values + usages
-- Diagnostics: missing-in-locale warnings on usages, placeholder-mismatch info, unused-key hints on locale files
-- Code actions on key calls: Copy key, Edit key, Apply suggestion (fallback/expansion/untranslated)
+- Sidebar tree (`LocaleProof` view): Locales, Keys, Issues
+- Hover provider on key calls: per-locale values + usages
+- Diagnostics: missing-in-locale warnings, placeholder-mismatch info, unused-key hints
+- Code actions on key calls: Copy key, Edit key, Apply suggestion
 - Commands: `localeproof.refresh`, `localeproof.copyKey`, `localeproof.editKey`, `localeproof.suggestKey`
 
 Build and test:
@@ -58,9 +87,9 @@ npm run build --workspace=localeproof-vscode
 npm test --workspace=localeproof-vscode
 ```
 
-To run inside VS Code, open the repo and press F5 (Extension Development Host) or install the packaged extension. The extension activates on `onView:localeproof.tree` and on TypeScript/JavaScript files.
+To run inside VS Code, open the repo and press F5 (Extension Development Host) or install the packaged extension.
 
-## Core / UI split (how to turn it into a plugin)
+## How it becomes a plugin
 
 The engine is a standalone npm package, `localeproof-core`, with **zero VS Code imports**. The CLI and the VS Code extension are thin UI layers over it:
 
@@ -68,7 +97,7 @@ The engine is a standalone npm package, `localeproof-core`, with **zero VS Code 
 - `localeproof-cli` (commander) imports core and prints/writes results.
 - `localeproof-vscode` imports core and renders the sidebar tree, hover, diagnostics, and code actions.
 
-The extension declares `localeproof-core` as a regular npm dependency (`"localeproof-core": "0.1.0"`). In the workspace, npm links it via the `workspaces` field (`node_modules/localeproof-core` -> `packages/localeproof-core`); for a packaged `.vsix`, run `npm install --omit=dev` (or `vsce package` with bundling) so the dependency is present.
+The extension declares `localeproof-core` as a regular npm dependency. In the workspace, npm links it via the `workspaces` field; for a packaged `.vsix`, run `npm install --omit=dev` (or `vsce package` with bundling) so the dependency is present.
 
 Offline verification (no network):
 
@@ -77,8 +106,6 @@ npm run build --workspace=localeproof-vscode
 npm test --workspace=localeproof-vscode
 node scripts/verify-offline.mjs
 ```
-
-The last command prints the core version and confirms the compiled extension loads its `localeproof-core` dependency without network access (the `vscode` module is provided by the host at runtime; in tests and in this script it is mocked).
 
 ## Extending parsers
 
@@ -93,7 +120,7 @@ To add a new format (e.g. ARB, YAML, XML):
 1. Add a new `LocaleFormat` value and a `parseXxx(text): Record<string, string>` function in `parsers.ts`.
 2. Extend `parseLocaleFile` to dispatch on the new extension.
 3. Add the extension to the `DEFAULT_EXTS` list (or pass `extensions` via `DiscoverOptions`).
-4. If the format needs a custom editor/writer, extend `updateLocaleValue` in `edit.ts` (it currently handles JSON/JSONC and `.properties`).
+4. If the format needs a custom editor/writer, extend `updateLocaleValue` in `edit.ts`.
 5. Add unit tests in `parsers.test.ts` and wire the fixture check if you add a fixture.
 
 The scanner (`scanner.ts`) is intentionally regex-lite: it matches `t('key')`, `i18n.t('key')`, `$t('key')`, etc. To support more call shapes, extend the `CALL_RE` regex and `extractKeysFromSource`.
