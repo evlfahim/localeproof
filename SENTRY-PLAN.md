@@ -40,7 +40,7 @@ VS Code plugin: core engine lives in a separate npm package (localeproof-core) w
 - [x] 9. Wire extension to localeproof-core via npm dependency; verify it runs without network
 - [x] 10. Add CI workflow (npm test, lint) and sample fixture project with expected report
 - [x] 11. Write README: install, run CLI, run extension, how to turn into plugin (core/UI split), and how to extend parsers
-- [ ] 12. Fix nested-JSON edit to update the nested value in place instead of appending a flat duplicate key
+- [x] 12. Fix nested-JSON edit to update the nested value in place instead of appending a flat duplicate key
 - [ ] 13. Make source-locale selection deterministic (e.g., explicit default/en/first-declared) and skip self-comparison when -l matches source
 - [ ] 14. Report 0-locale/0-key projects as 0% or 'no data' instead of 100% coverage
 - [ ] 15. Make report JSON paths relative to rootDir and fix the README offline verification command

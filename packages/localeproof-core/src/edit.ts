@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { parseLocaleFile, type LocaleFile } from './parsers.js';
+import { parseLocaleFile, stripJsonComments, type LocaleFile } from './parsers.js';
 
 // Update a single key's value in a locale file, preserving file format.
 export function updateLocaleValue(file: string, key: string, newValue: string): void {
@@ -34,6 +34,53 @@ export function updateLocaleValue(file: string, key: string, newValue: string): 
     }
     return line;
   });
+  if (!found && key.includes('.')) {
+    // Nested path: update the nested value in place, preserving file formatting.
+    const parts = key.split('.');
+    const stack: string[] = [];
+    const outLines: string[] = [];
+    let nestedFound = false;
+    for (const line of lines) {
+      const openBraces = (line.match(/{/g) || []).length;
+      const closeBraces = (line.match(/}/g) || []).length;
+      const m = line.match(/^(\s*)"((?:[^"\\]|\\.)*)"(\s*:\s*)(.*)$/);
+      if (m) {
+        const seg = JSON.parse(`"${m[2]}"`);
+        const pathStr = [...stack, seg].join('.');
+        if (pathStr === key && !nestedFound) {
+          const rest = m[4].trim();
+          const valMatch = rest.match(/^"((?:[^"\\]|\\.)*)"(\s*,?\s*)$/);
+          if (valMatch) {
+            outLines.push(`${m[1]}"${m[2]}"${m[3]}${JSON.stringify(newValue)}${valMatch[2]}`);
+            nestedFound = true;
+            // track braces for path tracking
+            if (openBraces > closeBraces) stack.push(seg);
+            else if (closeBraces > openBraces) {
+              let closes = closeBraces - openBraces;
+              while (closes > 0 && stack.length > 0) { stack.pop(); closes--; }
+            }
+            continue;
+          }
+        }
+        if (openBraces > closeBraces) stack.push(seg);
+        else if (closeBraces > openBraces) {
+          let closes = closeBraces - openBraces;
+          while (closes > 0 && stack.length > 0) { stack.pop(); closes--; }
+        }
+      } else {
+        if (closeBraces > openBraces) {
+          let closes = closeBraces - openBraces;
+          while (closes > 0 && stack.length > 0) { stack.pop(); closes--; }
+        }
+      }
+      outLines.push(line);
+    }
+    if (nestedFound) {
+      fs.writeFileSync(file, outLines.join('\n'));
+      return;
+    }
+    // fall through to flat append
+  }
   if (!found) {
     // append before final closing brace (best effort)
     const idx = out.map((l) => l.trim()).lastIndexOf('}');

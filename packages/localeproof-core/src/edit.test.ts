@@ -16,6 +16,16 @@ describe('updateLocaleValue', () => {
     updateLocaleValue(f, 'greeting.hello', 'Hi there');
     expect(parseLocaleFile(f).keys['greeting.hello']).toBe('Hi there');
   });
+  it('updates a nested JSON value in place', () => {
+    const f = path.join(dir, 'en.json');
+    fs.writeFileSync(f, JSON.stringify({ greeting: { hello: 'Hello', bye: 'Bye' }, other: 'x' }, null, 2));
+    updateLocaleValue(f, 'greeting.hello', 'Hi');
+    const parsed = JSON.parse(fs.readFileSync(f, 'utf8'));
+    expect(parsed.greeting.hello).toBe('Hi');
+    expect(parsed.greeting.bye).toBe('Bye');
+    expect(parsed['greeting.hello']).toBeUndefined();
+    expect(parseLocaleFile(f).keys['greeting.hello']).toBe('Hi');
+  });
   it('adds a missing JSON key', () => {
     const f = path.join(dir, 'en.json');
     fs.writeFileSync(f, JSON.stringify({ 'other': 'x' }, null, 2));
