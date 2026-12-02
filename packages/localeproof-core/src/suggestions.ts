@@ -13,9 +13,10 @@ export function suggestForKey(report: CoverageReport, key: string, targetLocale?
   const entry = report.keys.find((k) => k.key === key);
   if (!entry) return [{ type: 'missing', message: `Key ${key} not found` }];
   const suggestions: Suggestion[] = [];
-  const defaultLocale = report.locales.find((l) => entry.values[l] !== undefined) ?? report.locales[0];
+  const defaultLocale = report.sourceLocale ?? report.locales.find((l) => entry.values[l] !== undefined) ?? report.locales[0];
   const sourceValue = defaultLocale ? entry.values[defaultLocale] : undefined;
 
+  if (targetLocale && targetLocale === defaultLocale) return [];
   const localesToCheck = targetLocale ? [targetLocale] : report.locales;
   for (const locale of localesToCheck) {
     const value = entry.values[locale];

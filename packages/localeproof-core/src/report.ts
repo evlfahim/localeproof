@@ -10,6 +10,7 @@ export function toMarkdown(report: CoverageReport): string {
   lines.push('');
   lines.push(`- Root: \`${report.rootDir}\``);
   lines.push(`- Locales: ${report.locales.join(', ') || '(none)'}`);
+  lines.push(`- Source locale: ${report.sourceLocale ?? '(none)'}`);
   lines.push(`- Used keys: ${report.totalUsedKeys}`);
   lines.push(`- Locale keys: ${report.totalLocaleKeys}`);
   lines.push(`- Overall coverage: ${(report.overallCoverage * 100).toFixed(1)}%`);

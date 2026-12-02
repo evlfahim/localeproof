@@ -25,6 +25,7 @@ export interface LocaleCoverage {
 export interface CoverageReport {
   rootDir: string;
   locales: string[];
+  sourceLocale: string | undefined;
   keys: KeyCoverage[];
   localeCoverage: LocaleCoverage[];
   missing: { key: string; locales: string[] }[];
@@ -46,10 +47,25 @@ export function extractPlaceholders(value: string): string[] {
   return [...out].sort();
 }
 
-export function analyzeProject(rootDir: string): CoverageReport {
+export interface AnalyzeOptions {
+  sourceLocale?: string; // explicit source locale; otherwise deterministic preference
+}
+
+const SOURCE_PREFERENCE = ['en', 'default', 'en-US', 'en-GB', 'en-CA', 'en-AU'];
+
+export function pickSourceLocale(locales: string[], explicit?: string): string | undefined {
+  if (explicit && locales.includes(explicit)) return explicit;
+  for (const pref of SOURCE_PREFERENCE) {
+    if (locales.includes(pref)) return pref;
+  }
+  return locales[0];
+}
+
+export function analyzeProject(rootDir: string, options: AnalyzeOptions = {}): CoverageReport {
   const usages = scanSources(rootDir);
   const locales = discoverLocales(rootDir);
   const localeNames = locales.map((l) => l.locale);
+  const sourceLocale = pickSourceLocale(localeNames, options.sourceLocale);
 
   const usageByKey = new Map<string, KeyUsage[]>();
   for (const u of usages) {
@@ -119,6 +135,7 @@ export function analyzeProject(rootDir: string): CoverageReport {
   return {
     rootDir,
     locales: localeNames,
+    sourceLocale,
     keys,
     localeCoverage,
     missing,

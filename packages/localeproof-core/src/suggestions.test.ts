@@ -18,3 +18,21 @@ describe('suggestions', () => {
     expect(s.every((x) => x.type !== 'untranslated')).toBe(true);
   });
 });
+
+describe('deterministic source locale', () => {
+  it('picks en over de as source', () => {
+    const report = analyzeProject(fixture);
+    expect(report.sourceLocale).toBe('en');
+  });
+  it('skips self-comparison when -l matches source', () => {
+    const report = analyzeProject(fixture);
+    expect(suggestForKey(report, 'greeting.hello', 'en')).toEqual([]);
+  });
+  it('explicit source locale via analyzeProject', () => {
+    const report = analyzeProject(fixture, { sourceLocale: 'de' });
+    expect(report.sourceLocale).toBe('de');
+    expect(suggestForKey(report, 'greeting.hello', 'de')).toEqual([]);
+    const s = suggestForKey(report, 'greeting.hello', 'en');
+    expect(s.every((x) => x.type !== 'untranslated')).toBe(true);
+  });
+});

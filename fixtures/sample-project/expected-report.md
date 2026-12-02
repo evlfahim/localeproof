@@ -2,6 +2,7 @@
 
 - Root: `<root>`
 - Locales: de, en
+- Source locale: en
 - Used keys: 2
 - Locale keys: 4
 - Overall coverage: 75.0%

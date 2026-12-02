@@ -328,7 +328,7 @@ export function activate(context: vscode.ExtensionContext): void {
     if (!missing) return;
     const file = findLocaleFile(root, missing);
     if (!file) return;
-    const value = suggestedValue ?? entry.values[report.locales[0]] ?? '';
+    const value = suggestedValue ?? entry.values[report.sourceLocale ?? report.locales[0]] ?? '';
     if (!value) return;
     updateLocaleValue(file.file, key, value);
     refresh();

@@ -18,9 +18,10 @@ program
   .command('scan')
   .description('Print health summary for a project')
   .option('-d, --dir <dir>', 'project root', '.')
+  .option('-s, --source-locale <locale>', 'source locale for suggestions')
   .action((opts) => {
     const root = resolveRoot(opts.dir);
-    const report = analyzeProject(root);
+    const report = analyzeProject(root, { sourceLocale: opts.sourceLocale });
     console.log(`LocaleProof — ${root}`);
     console.log(`Locales: ${report.locales.join(', ') || '(none)'}`);
     console.log(`Used keys: ${report.totalUsedKeys}   Locale keys: ${report.totalLocaleKeys}`);
@@ -166,9 +167,10 @@ program
   .argument('<key>', 'translation key')
   .option('-d, --dir <dir>', 'project root', '.')
   .option('-l, --locale <locale>', 'locale to check')
+  .option('-s, --source-locale <locale>', 'source locale for suggestions')
   .action((key, opts) => {
     const root = resolveRoot(opts.dir);
-    const report = analyzeProject(root);
+    const report = analyzeProject(root, { sourceLocale: opts.sourceLocale });
     const suggestions = suggestForKey(report, key, opts.locale);
     if (!suggestions.length) { console.log('No suggestions.'); return; }
     for (const s of suggestions) {
